@@ -31,8 +31,9 @@ Largest `n <= 10^18` with `w(n) >= t`:
 t=2: 999502313552216323; t=3: 986628153899958401;
 t=4: 870670575676278481; t=5: 576460752303423497; t=6: 262403;
 t=7: 2563; t=8: 2267; t=9: 515; t=10: 299; t=11: 161; t=12: 37.
-In particular no `n > 262403` has `w(n) >= 6`, and no `n > 131081`
-has `v(n) >= 5` (largest `n` with `v(n) >= 5` is 131081), consistent
+In particular no `n` up to `10^18` above 262403 has `w(n) >= 6`,
+and no `n` up to `10^18` above 131081 has `v(n) >= 5` (largest such
+`n` in range is 131081), consistent
 with the Bajpai–Bennett effective bound quoted below.
 
 Checkpoints (quadruples / distinct n): 10^12: 549,620 / 482,970;
@@ -83,7 +84,12 @@ arithmetic only, with `__int128` overflow checks. Runtime ~1 s.
 `verify407.py` (Python 3, stdlib only, ~11 s) recomputes everything
 by a different grouping, checks the Balsa `10^12` control, all
 headline numbers and distributions at `10^18`, internal consistency,
-and a negative control: **ALL PASS**.
+and a negative control that re-runs the whole census from scratch
+with the bound tightened to `10^12` (fresh term lists; it must give
+Balsa's 549,620 quadruples, not the `10^18` headline) and with the
+bound tightened to 262402 (the largest `n` with `w(n) >= 6` must
+then drop below 262403, while at bound 262403 it is exactly 262403):
+**ALL PASS**.
 
 ## Reproduce
 
@@ -95,5 +101,5 @@ python3 verify407.py
 
 ## Disclosure
 
-Prepared by Aleznox with AI assistance (Muse agent); all computations
+Prepared by Aleznox with AI assistance (Muse, Meta); all computations
 were executed and verified as described above.

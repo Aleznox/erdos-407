@@ -5,34 +5,35 @@ Recomputes w(n) and v(n) for n <= 10^18 by a different grouping than
 census407.c (iterate the smooth term first, sort in Python), and
 checks the headline numbers, the distributions at 10^18, the
 positive control against David Balsa's verified census to 10^12
-(submission upenrg), and a negative control.
+(submission upenrg), and a negative control that re-runs the census
+from scratch with tightened bounds (10^12, and 262402 vs 262403).
 """
 from collections import Counter
 
 N = 10**18
 
-def census():
+def census(limit=N):
     pow2, v = [], 1
-    while v <= N - 2:
+    while v <= limit - 2:
         pow2.append(v); v *= 2
     pow3, v = [], 1
-    while v <= N - 2:
+    while v <= limit - 2:
         pow3.append(v); v *= 3
     smooth, p3 = [], 1
-    while p3 <= N - 2:
+    while p3 <= limit - 2:
         v = p3
-        while v <= N - 2:
+        while v <= limit - 2:
             smooth.append(v); v *= 2
         p3 *= 3
     sums, trips = [], []
     for z in smooth:
         for y in pow3:
             yz = y + z
-            if yz + 1 > N:
+            if yz + 1 > limit:
                 continue
             for x in pow2:
                 n = yz + x
-                if n > N:
+                if n > limit:
                     continue
                 sums.append(n)
                 a, b, c = sorted((x, y, z))
@@ -120,10 +121,26 @@ def main():
     assert sum(vdist.values()) == distinct
     print("census 10^18: PASS")
 
-    # Negative control: perturbed claims must not hold.
-    assert quad + 1 != 2678115
+    # Negative control: re-run the census from scratch with the bound
+    # tightened.  A fresh enumeration to 10^12 (fresh term lists, not
+    # a filter of the 10^18 result) must reproduce Balsa's 549,620
+    # quadruples and must NOT give the 10^18 headline; likewise the
+    # largest n with w(n) >= 6 must drop below 262403 when the bound
+    # is tightened to 262402, and be exactly 262403 at bound 262403.
+    # Either assertion fails if the enumeration ignores its bound or
+    # the headline numbers are hard-coded rather than computed.
+    w_t, v_t = census(10**12)
+    quad_t = stats(w_t, v_t, 10**12)[0]
+    assert quad_t == 549620, quad_t
+    assert quad_t != 2678115
+    w_b, v_b = census(262402)
+    lw_b = stats(w_b, v_b, 262402)[9]
+    assert lw_b.get(6, 0) < 262403, lw_b.get(6)
+    w_a, v_a = census(262403)
+    lw_a = stats(w_a, v_a, 262403)[9]
+    assert lw_a[6] == 262403, lw_a.get(6)
     assert w[37] == 12 and w.get(38, 0) != 12
-    print("negative control: PASS")
+    print("negative control (tightened-bound re-runs): PASS")
     print("ALL PASS")
 
 if __name__ == "__main__":
